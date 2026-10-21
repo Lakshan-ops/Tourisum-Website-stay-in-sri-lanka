@@ -1,0 +1,11 @@
+import {writeFile} from "node:fs/promises";
+const [title,output,width="1600"]=process.argv.slice(2);
+if(!title || !output)throw new Error("Usage: node scripts/fetch-commons-file.mjs <Commons filename> <local output> [width]");
+const url=new URL("https://commons.wikimedia.org/w/api.php");
+Object.entries({action:"query",format:"json",prop:"imageinfo",iiprop:"url|extmetadata",iiurlwidth:width,titles:`File:${title}`}).forEach(([key,value])=>url.searchParams.set(key,value));
+const data=await(await fetch(url)).json();
+const info=Object.values(data.query.pages)[0].imageinfo[0];
+const response=await fetch(info.thumburl||info.url);
+if(!response.ok)throw new Error(String(response.status));
+await writeFile(output,Buffer.from(await response.arrayBuffer()));
+console.log(JSON.stringify({source:info.descriptionurl,author:info.extmetadata.Artist?.value,license:info.extmetadata.LicenseShortName?.value,licenseUrl:info.extmetadata.LicenseUrl?.value,description:info.extmetadata.ImageDescription?.value}));
