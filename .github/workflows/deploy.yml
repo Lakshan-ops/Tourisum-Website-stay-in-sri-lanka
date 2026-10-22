@@ -55,15 +55,17 @@ jobs:
           npm ci
           npm install --global "netlify-cli@${NETLIFY_CLI_VERSION}"
 
+      # Build and upload in one command: the Next.js runtime only has the static assets in the
+      # publish folder between its onPostBuild and onEnd hooks, so a separate build step loses them (#11).
       # Builds with the environment variables set on the Netlify site.
-      - name: Build for Netlify
-        run: netlify build --context deploy-preview
-
-      - name: Deploy preview
+      - name: Build and deploy preview
         id: deploy
         run: |
-          netlify deploy --no-build --alias "pr-${PR_NUMBER}" --message "PR #${PR_NUMBER} (${GITHUB_SHA::7})" --json > deploy.json
-          echo "url=$(jq -r '.deploy_url' deploy.json)" >> "$GITHUB_OUTPUT"
+          set -o pipefail
+          netlify deploy --build --context deploy-preview --alias "pr-${PR_NUMBER}" --message "PR #${PR_NUMBER} (${GITHUB_SHA::7})" --json | tee deploy.log
+          url=$(grep -o '"deploy_url": *"[^"]*"' deploy.log | tail -1 | grep -o 'https://[^"]*')
+          test -n "$url"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
 
       - name: Link preview on the pull request
         env:
@@ -98,11 +100,11 @@ jobs:
           npm ci
           npm install --global "netlify-cli@${NETLIFY_CLI_VERSION}"
 
-      - name: Build for Netlify
-        run: netlify build --context production
-
-      - name: Deploy to production
+      - name: Build and deploy to production
         id: deploy
         run: |
-          netlify deploy --no-build --prod --message "main ${GITHUB_SHA::7}" --json > deploy.json
-          echo "url=$(jq -r '.url' deploy.json)" >> "$GITHUB_OUTPUT"
+          set -o pipefail
+          netlify deploy --build --context production --prod --message "main ${GITHUB_SHA::7}" --json | tee deploy.log
+          url=$(grep -o '"url": *"[^"]*"' deploy.log | tail -1 | grep -o 'https://[^"]*')
+          test -n "$url"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
