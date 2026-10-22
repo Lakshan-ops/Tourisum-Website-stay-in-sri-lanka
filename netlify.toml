@@ -1,0 +1,14 @@
+# Deploys run from GitHub Actions (.github/workflows/deploy.yml) after CI passes.
+# In the Netlify UI, keep "Stop builds" on so Netlify does not build the repository a second time.
+
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+# Node version comes from .nvmrc.
+[build.environment]
+  NEXT_TELEMETRY_DISABLED = "1"
+
+# Next.js runtime: server rendering, API routes, image optimisation and the /studio route.
+[[plugins]]
+  package = "@netlify/plugin-nextjs"

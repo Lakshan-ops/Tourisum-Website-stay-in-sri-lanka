@@ -1,0 +1,108 @@
+name: Deploy
+
+# Pull request into main  -> CI, then a Netlify preview deploy linked from the pull request.
+# Merge (push) into main  -> CI, then the Netlify production deploy.
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+concurrency:
+  group: deploy-${{ github.event.pull_request.number || github.ref }}
+  # Newer pushes to a pull request replace an older preview; production deploys always finish.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  NETLIFY_CLI_VERSION: 27.14.0
+  NEXT_TELEMETRY_DISABLED: "1"
+
+jobs:
+  ci:
+    name: CI
+    uses: ./.github/workflows/ci.yml
+
+  preview:
+    name: Deploy preview
+    needs: ci
+    # Repository secrets are not available to pull requests from forks.
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: write
+    environment:
+      name: preview
+      url: ${{ steps.deploy.outputs.url }}
+    env:
+      NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+      NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies and Netlify CLI
+        run: |
+          npm ci
+          npm install --global "netlify-cli@${NETLIFY_CLI_VERSION}"
+
+      # Builds with the environment variables set on the Netlify site.
+      - name: Build for Netlify
+        run: netlify build --context deploy-preview
+
+      - name: Deploy preview
+        id: deploy
+        run: |
+          netlify deploy --no-build --alias "pr-${PR_NUMBER}" --message "PR #${PR_NUMBER} (${GITHUB_SHA::7})" --json > deploy.json
+          echo "url=$(jq -r '.deploy_url' deploy.json)" >> "$GITHUB_OUTPUT"
+
+      - name: Link preview on the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREVIEW_URL: ${{ steps.deploy.outputs.url }}
+        run: |
+          gh pr comment "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --edit-last --create-if-none \
+            --body "**Netlify preview:** ${PREVIEW_URL}"$'\n\n'"Built from ${GITHUB_SHA::7} after CI passed. Merging into \`main\` deploys this to production."
+
+  production:
+    name: Deploy production
+    needs: ci
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: production
+      url: ${{ steps.deploy.outputs.url }}
+    env:
+      NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+      NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies and Netlify CLI
+        run: |
+          npm ci
+          npm install --global "netlify-cli@${NETLIFY_CLI_VERSION}"
+
+      - name: Build for Netlify
+        run: netlify build --context production
+
+      - name: Deploy to production
+        id: deploy
+        run: |
+          netlify deploy --no-build --prod --message "main ${GITHUB_SHA::7}" --json > deploy.json
+          echo "url=$(jq -r '.url' deploy.json)" >> "$GITHUB_OUTPUT"

@@ -1,0 +1,51 @@
+[
+  {
+    "source": "WhatsApp Image 2026-10-21 at 07.56.27 (1).jpeg",
+    "output": "/media/client/veranda.webp",
+    "width": 1477,
+    "height": 1108,
+    "bytes": 226152
+  },
+  {
+    "source": "WhatsApp Image 2026-10-21 at 07.56.27 (2).jpeg",
+    "output": "/media/client/veranda-garden.webp",
+    "width": 1477,
+    "height": 1108,
+    "bytes": 288418
+  },
+  {
+    "source": "WhatsApp Image 2026-10-21 at 07.56.25.jpeg",
+    "output": "/media/client/bedroom.webp",
+    "width": 1280,
+    "height": 960,
+    "bytes": 120490
+  },
+  {
+    "source": "WhatsApp Image 2026-10-21 at 07.56.26 (2).jpeg",
+    "output": "/media/client/garden.webp",
+    "width": 1280,
+    "height": 1280,
+    "bytes": 489128
+  },
+  {
+    "source": "WhatsApp Image 2026-10-21 at 07.56.32 (1).jpeg",
+    "output": "/media/client/yoga.webp",
+    "width": 1200,
+    "height": 1600,
+    "bytes": 166048
+  },
+  {
+    "source": "WhatsApp Image 2026-10-21 at 07.56.23 (1).jpeg",
+    "output": "/media/client/rice-curry.webp",
+    "width": 1280,
+    "height": 853,
+    "bytes": 243046
+  },
+  {
+    "source": "WhatsApp Image 2026-10-21 at 07.56.24 (1).jpeg",
+    "output": "/media/client/string-hoppers.webp",
+    "width": 678,
+    "height": 452,
+    "bytes": 55520
+  }
+]
