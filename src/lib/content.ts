@@ -57,6 +57,7 @@ export const media = {
   veranda:{src:"/media/client/veranda.webp",width:1477,height:1108,alt:"The homestay veranda with wooden chairs and flowering plants"},
   bedroom:{src:"/media/client/bedroom.webp",width:1280,height:960,alt:"A bedroom at the homestay with open doors facing greenery"},
   garden:{src:"/media/client/garden.webp",width:1280,height:1280,alt:"A person tending leafy plants in a garden"},
+  foodFilm: { src: "/media/sri-lankan-food-film-poster.jpg", width: 1280, height: 720, alt: "Hoppers in a woven basket beside clay pots of chicken curry, pol sambol and spices" },
   pottery: { src: "/media/sri-lankan-pottery.jpg", width: 1080, height: 1080, alt: "Traditional Sri Lankan pottery" },
   palms: { src: "/media/coconut-palms.jpg", width: 1920, height: 1348, alt: "Coconut palms in Sri Lanka" },
 } as const;
