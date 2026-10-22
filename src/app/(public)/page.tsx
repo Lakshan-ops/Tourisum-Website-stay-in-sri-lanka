@@ -3,7 +3,7 @@ import Link from "next/link";
 import { HeroVideo } from "@/components/HeroVideo";
 import { Photo } from "@/components/Photo";
 import { Reveal } from "@/components/Reveal";
-import { ExperienceSculpture } from "@/components/ExperienceSculpture";
+import { ExperienceMoments } from "@/components/ExperienceMoments";
 import { Marquee } from "@/components/Marquee";
 import { media } from "@/lib/content";
 import {StayVisual} from "@/components/StayVisual";
@@ -36,7 +36,7 @@ export default function Home() {
 
     <section className="section"><div className="shell"><Reveal className="section-head"><div><span className="eyebrow">03 / Everyday experiences</span><h2>Good days are made of <em>small moments.</em></h2></div><p className="lead">Discover flavour, movement, and local life at a gentler pace.</p></Reveal><div className="exp-cards">{experienceCards.map((card, index) => <Link className="exp-card" href={card.href} key={card.href}><Image src={card.image.src} alt={card.image.alt} fill sizes="(max-width: 800px) 100vw, 33vw" /><span className="exp-card-num">0{index + 1}</span><span className="exp-card-body"><span><strong>{card.title}</strong><small>{card.note}</small></span><i className="exp-card-arrow" aria-hidden="true">↗</i></span></Link>)}</div></div></section>
 
-    <ExperienceSculpture />
+    <ExperienceMoments />
 
     <section className="section section--panel ayurveda-band"><div className="shell ayurveda-grid"><Reveal><span className="eyebrow eyebrow--light">04 / A separate partner</span><h2>A thoughtful introduction to <em>Ayurveda.</em></h2><p className="lead">If you are interested in Ayurveda, the host can refer you to an affiliated centre in the Bentara area.</p><p>Treatments are provided by the separate centre, not at the accommodation. Ask the host about the partner, appointments, and available services before making plans.</p><Link className="text-link" href="/experiences#ayurveda">How the referral works <span aria-hidden="true">↗</span></Link></Reveal><Photo {...media.pottery} className="photo--arch" caption="Traditional Sri Lankan pottery · visual study" /></div></section>
 

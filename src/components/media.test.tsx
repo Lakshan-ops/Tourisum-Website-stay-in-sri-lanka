@@ -3,11 +3,10 @@ import {createElement, type ImgHTMLAttributes} from "react";
 import {act,cleanup,fireEvent,render,screen,waitFor} from "@testing-library/react";
 import {afterEach,beforeEach,describe,expect,it,vi} from "vitest";
 import {HeroVideo} from "./HeroVideo";
-import {ExperienceSculpture} from "./ExperienceSculpture";
+import {ExperienceMoments} from "./ExperienceMoments";
 
 vi.mock("next/image",()=>({default:({fill,priority,...props}:ImgHTMLAttributes<HTMLImageElement>&{fill?:boolean;priority?:boolean})=>createElement("img",props)}));
 vi.mock("next/link",()=>({default:({children,...props}:React.AnchorHTMLAttributes<HTMLAnchorElement>)=>createElement("a",props,children)}));
-vi.mock("next/dynamic",()=>({default:()=>({variant}:{variant:number})=>createElement("div",{"data-testid":"scene","data-variant":variant})}));
 
 let reduced=false;
 let wide=false;
@@ -20,7 +19,6 @@ beforeEach(()=>{
   vi.stubGlobal("matchMedia",(query:string)=>({get matches(){return query.includes("min-width")?wide:reduced;},addEventListener:(_event:string,callback:()=>void)=>{preferenceChange=callback;},removeEventListener:vi.fn()}));
   vi.stubGlobal("IntersectionObserver",class{constructor(callback:(entries:IntersectionObserverEntry[])=>void){intersections.push(callback);}observe(){}disconnect(){}});
   Object.defineProperty(navigator,"connection",{configurable:true,value:{saveData:false}});
-  vi.spyOn(HTMLCanvasElement.prototype,"getContext").mockReturnValue(null);
   play=vi.fn(function(this:HTMLMediaElement){this.dispatchEvent(new Event("play"));return Promise.resolve();});
   vi.spyOn(HTMLMediaElement.prototype,"play").mockImplementation(play);
   vi.spyOn(HTMLMediaElement.prototype,"pause").mockImplementation(function(this:HTMLMediaElement){this.dispatchEvent(new Event("pause"));});
@@ -67,18 +65,38 @@ describe("background video fallbacks",()=>{
   });
 });
 
-describe("3D progressive enhancement",()=>{
-  it("keeps content and selectors usable with no WebGL",()=>{
-    const {container}=render(<ExperienceSculpture/>);intersect(true);
-    expect(screen.queryByTestId("scene")).toBeNull();expect(container.querySelector("svg")).toBeTruthy();
+describe("experience moments",()=>{
+  const film=(container:HTMLElement)=>container.querySelector("video.moment-film");
+  it("keeps content and selectors usable without the film",()=>{
+    reduced=true;const {container}=render(<ExperienceMoments/>);intersect(true);
+    expect(film(container)).toBeNull();expect(screen.getByAltText(/Hoppers in a woven basket/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button",{name:"Stillness"}));
+    expect(screen.getByRole("button",{name:"Stillness"}).getAttribute("aria-pressed")).toBe("true");
     expect(screen.getByText(/Space for a slower moment/)).toBeTruthy();
+    expect(screen.getByText("A yoga moment on the homestay veranda")).toBeTruthy();
     expect(screen.getByRole("link",{name:/Explore this experience/}).getAttribute("href")).toBe("/experiences#yoga");
+    const layers=container.querySelectorAll(".moment-layer");
+    expect(layers[0].getAttribute("aria-hidden")).toBe("true");expect(layers[1].getAttribute("aria-hidden")).toBe("false");
   });
-  it("mounts only in view and responds to reduced-motion changes",()=>{
-    vi.mocked(HTMLCanvasElement.prototype.getContext).mockReturnValue({getExtension:()=>null} as unknown as WebGLRenderingContext);
-    render(<ExperienceSculpture/>);expect(screen.queryByTestId("scene")).toBeNull();intersect(true);
-    expect(screen.getByTestId("scene")).toBeTruthy();intersect(false);expect(screen.queryByTestId("scene")).toBeNull();
-    intersect(true);act(()=>{reduced=true;preferenceChange();});expect(screen.queryByTestId("scene")).toBeNull();
+  it("labels the food film as an AI-generated illustration",()=>{
+    render(<ExperienceMoments/>);
+    expect(screen.getByText("Illustrative film · AI-generated, not the homestay's kitchen")).toBeTruthy();
+  });
+  it("loads the film only near the screen and plays it only for Flavour",()=>{
+    const {container}=render(<ExperienceMoments/>);
+    expect(film(container)).toBeNull();
+    intersect(true);
+    expect(film(container)?.getAttribute("src")).toBe("/media/sri-lankan-food-film.mp4");
+    expect(play).toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button",{name:"Discovery"}));
+    expect(HTMLMediaElement.prototype.pause).toHaveBeenCalled();
+  });
+  it("falls back to the still when the film fails or motion becomes reduced",()=>{
+    const {container}=render(<ExperienceMoments/>);intersect(true);
+    fireEvent.error(film(container)!);
+    expect(film(container)).toBeNull();expect(screen.getByAltText(/Hoppers in a woven basket/)).toBeTruthy();
+    cleanup();
+    const second=render(<ExperienceMoments/>);intersect(true);expect(film(second.container)).not.toBeNull();
+    act(()=>{reduced=true;preferenceChange();});expect(film(second.container)).toBeNull();
   });
 });
