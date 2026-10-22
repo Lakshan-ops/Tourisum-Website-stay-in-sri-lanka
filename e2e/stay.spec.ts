@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test("the photo gallery opens, moves with the keyboard and closes", async ({ page }) => {
   await page.goto("/stay");
-  await page.getByRole("button", { name: /Open photograph 1:/ }).click();
+  await page.getByRole("button", { name: /^View photograph 1:/ }).click();
   const dialog = page.getByRole("dialog", { name: "Accommodation photographs" });
   await expect(dialog).toBeVisible();
   await expect(dialog.getByText("1 / 3")).toBeVisible();

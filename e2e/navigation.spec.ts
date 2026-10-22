@@ -41,7 +41,7 @@ test.describe("desktop navigation", () => {
 
   test("the logo returns home", async ({ page }) => {
     await page.goto("/explore");
-    await page.getByRole("link", { name: "Sri Lankan homestay, home" }).click();
+    await page.getByRole("link", { name: /^stay in sri lanka.*home page$/ }).click();
     await expect(page).toHaveURL("/");
   });
 
