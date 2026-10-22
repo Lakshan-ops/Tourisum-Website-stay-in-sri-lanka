@@ -10,13 +10,14 @@ vi.mock("next/link",()=>({default:({children,...props}:React.AnchorHTMLAttribute
 vi.mock("next/dynamic",()=>({default:()=>({variant}:{variant:number})=>createElement("div",{"data-testid":"scene","data-variant":variant})}));
 
 let reduced=false;
+let wide=false;
 let preferenceChange:()=>void;
 let intersections:Array<(entries:IntersectionObserverEntry[])=>void>;
 let play:ReturnType<typeof vi.fn<() => Promise<void>>>;
 
 beforeEach(()=>{
-  reduced=false;intersections=[];
-  vi.stubGlobal("matchMedia",()=>({get matches(){return reduced;},addEventListener:(_event:string,callback:()=>void)=>{preferenceChange=callback;},removeEventListener:vi.fn()}));
+  reduced=false;wide=false;intersections=[];
+  vi.stubGlobal("matchMedia",(query:string)=>({get matches(){return query.includes("min-width")?wide:reduced;},addEventListener:(_event:string,callback:()=>void)=>{preferenceChange=callback;},removeEventListener:vi.fn()}));
   vi.stubGlobal("IntersectionObserver",class{constructor(callback:(entries:IntersectionObserverEntry[])=>void){intersections.push(callback);}observe(){}disconnect(){}});
   Object.defineProperty(navigator,"connection",{configurable:true,value:{saveData:false}});
   vi.spyOn(HTMLCanvasElement.prototype,"getContext").mockReturnValue(null);
@@ -28,6 +29,17 @@ afterEach(()=>{cleanup();vi.restoreAllMocks();vi.unstubAllGlobals();});
 function intersect(visible:boolean){act(()=>intersections.forEach(callback=>callback([{isIntersecting:visible} as IntersectionObserverEntry])));}
 
 describe("background video fallbacks",()=>{
+  it("plays the 1080p film on narrow screens and the 1440p film on wide ones",()=>{
+    const narrow=render(<HeroVideo/>).container.querySelector("video");
+    expect(narrow?.getAttribute("src")).toBe("/media/sri-lanka-coast-1080p.mp4");
+    cleanup();wide=true;
+    expect(render(<HeroVideo/>).container.querySelector("video")?.getAttribute("src")).toBe("/media/sri-lanka-coast-1440p.mp4");
+  });
+  it("uses a single file, so no skipped source can hide the film",()=>{
+    const {container}=render(<HeroVideo/>);
+    expect(container.querySelectorAll("video source")).toHaveLength(0);
+    expect(container.querySelector("video")).not.toBeNull();
+  });
   it("uses the poster without requesting video when reduced motion is preferred",()=>{
     reduced=true;const {container}=render(<HeroVideo/>);
     expect(container.querySelector("video")).toBeNull();expect(screen.getByRole("img")).toBeTruthy();expect(play).not.toHaveBeenCalled();

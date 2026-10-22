@@ -27,9 +27,9 @@ export function Header() {
     <header className={`site-header ${pathname === "/" && !scrolled ? "site-header--transparent" : ""} ${scrolled ? "site-header--scrolled" : ""} ${menuOpen ? "site-header--open" : ""}`}>
       <LiquidGlass />
       <div className="header-inner">
-        <Link href="/" className="brand" aria-label="Sri Lankan homestay, home">
+        <Link href="/" className="brand">
           <Image className="brand-mark" src="/media/brand-logo.png" alt="" width={54} height={54} priority />
-          <span className="brand-copy"><strong>{business.publicName ?? "stay in sri lanka"}</strong><small>HOMESTAY & LOCAL EXPERIENCES</small></span>
+          <span className="brand-copy"><strong>{business.publicName ?? "stay in sri lanka"}</strong><small>HOMESTAY & LOCAL EXPERIENCES</small></span><span className="sr-only">, home page</span>
         </Link>
         <button ref={menuButton} className="menu-toggle" type="button" aria-expanded={menuOpen} aria-controls="main-navigation" onClick={() => setMenuOpen((open) => !open)}>
           <span>{menuOpen ? "Close" : "Menu"}</span><span className="menu-lines" aria-hidden="true"><i /><i /></span>
