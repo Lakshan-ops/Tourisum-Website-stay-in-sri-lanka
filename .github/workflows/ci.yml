@@ -2,12 +2,21 @@ name: CI
 
 # Runs on work heading into develop. Pull requests into main run this same workflow
 # from deploy.yml, so nothing is deployed unless these checks pass.
+# End-to-end tests run only for pull requests into main, on demand (Run workflow),
+# or on a pull request labelled "e2e"; everyday work gets the quick checks (#14).
 on:
   push:
     branches: [develop, "feature/**", "fix/**", "docs/**", "ci/**"]
   pull_request:
     branches: [develop]
+    types: [opened, synchronize, reopened, labeled]
+  workflow_dispatch:
   workflow_call:
+    inputs:
+      e2e:
+        description: Run the end-to-end tests
+        type: boolean
+        default: false
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
@@ -53,8 +62,12 @@ jobs:
 
   e2e:
     name: End-to-end tests
+    if: inputs.e2e || github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'e2e')
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # Chromium and its system libraries are preinstalled, so nothing is downloaded per run.
+    # Keep the tag in step with @playwright/test in package.json.
+    container: mcr.microsoft.com/playwright:v1.64.1-noble
+    timeout-minutes: 20
     env:
       NEXT_TELEMETRY_DISABLED: "1"
     steps:
@@ -67,9 +80,6 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
-
-      - name: Install Chromium for Playwright
-        run: npx playwright install --with-deps chromium
 
       # Builds and starts the site itself with test-only settings (see playwright.config.ts).
       - name: Run Playwright

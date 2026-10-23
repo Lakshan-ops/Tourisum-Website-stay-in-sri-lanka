@@ -24,6 +24,10 @@ jobs:
   ci:
     name: CI
     uses: ./.github/workflows/ci.yml
+    # Pull requests into main run the end-to-end tests; the push after merging skips them,
+    # because the pull request already tested the same code.
+    with:
+      e2e: ${{ github.event_name == 'pull_request' }}
 
   preview:
     name: Deploy preview
