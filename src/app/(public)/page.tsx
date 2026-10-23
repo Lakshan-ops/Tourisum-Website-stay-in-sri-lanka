@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { HeroVideo } from "@/components/HeroVideo";
+import { LiquidGlass } from "@/components/LiquidGlass";
 import { Photo } from "@/components/Photo";
 import { Reveal } from "@/components/Reveal";
 import { ExperienceMoments } from "@/components/ExperienceMoments";
@@ -26,7 +27,7 @@ function SpinBadge() {
 
 export default function Home() {
   return <main id="main-content">
-    <section className="home-hero" aria-labelledby="home-title"><HeroVideo /><div className="shell hero-content"><div><h1 id="home-title"><span className="rise rise-2">Stay a little.</span><span className="hero-accent rise rise-3">Discover a lot.</span></h1><span className="hand hand--light rise rise-4">A little closer to local life.</span></div><div className="hero-card rise rise-4"><p>Experience Sri Lankan food, yoga, and everyday village life through a stay with local hosts.</p><div className="hero-actions"><Link className="button" href="/contact">Enquire about your stay <span aria-hidden="true">↗</span></Link><Link className="button button--ghost" href="/experiences">Explore the experiences <span aria-hidden="true">→</span></Link></div></div></div><a className="hero-scroll" href="#invitation"><i aria-hidden="true" />Scroll to explore</a></section>
+    <section className="home-hero" aria-labelledby="home-title"><HeroVideo /><div className="shell hero-content"><div><h1 id="home-title"><span className="rise rise-2">Stay a little.</span><span className="hero-accent rise rise-3">Discover a lot.</span></h1><span className="hand hand--light rise rise-4">A little closer to local life.</span></div><div className="hero-card rise rise-4"><LiquidGlass /><p>Experience Sri Lankan food, yoga, and everyday village life through a stay with local hosts.</p><div className="hero-actions"><Link className="button" href="/contact">Enquire about your stay <span aria-hidden="true">↗</span></Link><Link className="button button--ghost" href="/experiences">Explore the experiences <span aria-hidden="true">→</span></Link></div></div></div><a className="hero-scroll" href="#invitation"><i aria-hidden="true" />Scroll to explore</a></section>
 
     <Marquee />
 

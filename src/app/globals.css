@@ -129,7 +129,10 @@ p { max-width:65ch; }
 .hero-content h1 { max-width:1000px; margin:0 0 18px; text-shadow:0 4px 40px rgba(0,0,0,.25); }
 .hero-content h1 span { display:block; }
 .hero-accent { background:linear-gradient(95deg,#F8DFA4,#EDB061 55%,#F3CB86); -webkit-background-clip:text; background-clip:text; color:transparent; text-shadow:none; padding-bottom:.06em; }
-.hero-card { padding:26px; border-radius:28px; background:rgba(14,30,23,.38); border:1px solid rgba(255,255,255,.18); -webkit-backdrop-filter:blur(18px) saturate(140%); backdrop-filter:blur(18px) saturate(140%); box-shadow:0 30px 60px rgba(0,0,0,.2); }
+/* Same liquid glass as the header over the hero video, with a light green tint so the paragraph stays readable over bright surf. */
+.hero-card { --glass-tint:rgba(14,30,23,.22); position:relative; isolation:isolate; padding:26px; border-radius:28px; box-shadow:0 14px 40px rgba(0,0,0,.18),0 2px 6px rgba(0,0,0,.08); }
+.hero-card p { text-shadow:0 1px 10px rgba(0,0,0,.28); }
+@media (prefers-reduced-transparency:reduce) { .hero-card .glass-blur { background:rgba(14,30,23,.92); } }
 .hero-card p { font-size:1.08rem; line-height:1.6; margin-bottom:22px; }
 .hero-actions { display:flex; flex-direction:column; gap:10px; }
 .hero-actions .button { background:var(--ivory); color:var(--green); border-color:var(--ivory); }
