@@ -38,7 +38,7 @@ describe("contact route delivery",()=>{
   it("sends the branded HTML with a plain-text fallback",async()=>{
     vi.stubEnv("CONTACT_FORM_ENABLED","true");vi.stubEnv("RESEND_API_KEY","re_test");vi.stubEnv("CONTACT_TO_EMAIL","host@example.com");vi.stubEnv("CONTACT_FROM_EMAIL","site@example.com");
     const fetch=vi.fn().mockResolvedValue(Response.json({id:"accepted"}));vi.stubGlobal("fetch",fetch);
-    const response=await POST(new Request("https://stay.example/api/contact",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(enquiry)}));
+    const response=await POST(new Request("https://stay.example/api/contact",{method:"POST",headers:{origin:"https://stay.example","Content-Type":"application/json"},body:JSON.stringify(enquiry)}));
     expect(response.status).toBe(200);
     const sent=JSON.parse(fetch.mock.calls[0][1].body);
     expect(sent.subject).toBe("New enquiry from Anuja Perera · Traditional food");
