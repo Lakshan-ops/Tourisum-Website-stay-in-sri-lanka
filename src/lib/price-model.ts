@@ -18,8 +18,11 @@ export function validatePublishedPrices(value:unknown):PublishedPrice[]{
   if(!Array.isArray(value))return [];
   return value.flatMap(item=>{const parsed=priceSchema.safeParse(item);return parsed.success?[parsed.data]:[];});
 }
+export function formatAmount(amount:number):string{
+  return new Intl.NumberFormat("en",{maximumFractionDigits:2}).format(amount);
+}
 export function formatPrice(price:PublishedPrice):string{
-  return `${new Intl.NumberFormat("en",{maximumFractionDigits:2}).format(price.amount)} ${price.currency} ${price.chargingUnit}`;
+  return `${formatAmount(price.amount)} ${price.currency} ${price.chargingUnit}`;
 }
 export function priceFor(prices:PublishedPrice[],target:PublishedPrice["target"],roomId?:string){
   return prices.find(price=>price.target===target && price.roomId===roomId);

@@ -252,9 +252,16 @@ p { max-width:65ch; }
 .stay-gallery aside::before { content:""; position:absolute; top:-40px; right:-40px; width:180px; height:180px; border:1px solid rgba(255,255,255,.15); border-radius:50%; box-shadow:0 0 0 30px rgba(255,255,255,.03),0 0 0 60px rgba(255,255,255,.02); }
 .stay-gallery aside .hand { color:var(--gold); }
 .stay-gallery aside p { margin:16px 0 0; color:#DCE5D9; }
-.price-line { display:flex; flex-direction:column; align-items:start; gap:8px; padding:20px 22px; border:1px dashed #BFB39E; border-radius:var(--radius); background:rgba(255,253,248,.6); }
-.price-line strong { color:var(--green); font:400 clamp(1rem,1.8vw,1.3rem)/1.5 var(--font-body),Arial,sans-serif; letter-spacing:-.03em; }
-.price-line p { margin:0; font-size:.85rem; }
+/* Price tag: a saffron-to-terra edge, a perforated head and the amount set large in the display face. */
+.price-line { position:relative; display:flex; flex-direction:column; gap:14px; width:min(100%,440px); padding:20px 24px 22px 30px; background:linear-gradient(135deg,var(--white),#FBF5EA); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow-sm); overflow:hidden; }
+.price-line::before { content:""; position:absolute; inset:0 auto 0 0; width:6px; background:linear-gradient(var(--saffron),var(--terra)); }
+.price-line__head { display:flex; align-items:center; justify-content:space-between; gap:16px; padding-bottom:14px; border-bottom:1.5px dashed var(--line); }
+.price-line__unit { padding:4px 12px; border-radius:999px; background:var(--mist); color:var(--green-soft); font-size:.8rem; font-weight:600; line-height:1.4; white-space:nowrap; }
+.price-line__value { display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 10px; margin:0; color:var(--green); }
+.price-line__currency { color:var(--terra-text); font-size:.95rem; font-weight:600; letter-spacing:.08em; }
+.price-line__amount { font:600 clamp(2.2rem,3.6vw,3rem)/1 var(--font-display),Arial,sans-serif; letter-spacing:-.04em; font-variant-numeric:tabular-nums; }
+.price-line__includes { margin:0; color:var(--muted); font-size:.88rem; }
+.price-line__note { color:var(--green); font-size:1.05rem; font-weight:600; }
 .split-section { display:grid; grid-template-columns:1fr 1fr; gap:clamp(40px,8vw,120px); align-items:center; }
 .split-section .photo { aspect-ratio:1.1; box-shadow:var(--shadow); }
 .split-section .photo--portrait { aspect-ratio:3/4; --arch-y:37.5%; max-width:500px; width:100%; justify-self:center; }
