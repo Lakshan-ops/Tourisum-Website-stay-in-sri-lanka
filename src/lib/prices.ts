@@ -1,5 +1,5 @@
 import { validatePublishedPrices, type PublishedPrice } from "./price-model";
-export {priceFor} from "./price-model";
+export {ratesFor} from "./price-model";
 
 export async function getPublishedPrices(): Promise<PublishedPrice[]> {
   const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID;
@@ -8,7 +8,7 @@ export async function getPublishedPrices(): Promise<PublishedPrice[]> {
 
   const endpoint = new URL(`https://${projectId}.api.sanity.io/v2025-02-19/data/query/${dataset}`);
   endpoint.searchParams.set("perspective", "published");
-  endpoint.searchParams.set("query", '*[_type == "price"]{_id,target,roomId,amount,currency,chargingUnit,inclusions,_updatedAt}');
+  endpoint.searchParams.set("query", '*[_type == "price"]{_id,target,roomId,rateName,amount,currency,chargingUnit,inclusions,_updatedAt}');
   try {
     const response = await fetch(endpoint, { next: { revalidate: 60 } });
     if (!response.ok) return [];
