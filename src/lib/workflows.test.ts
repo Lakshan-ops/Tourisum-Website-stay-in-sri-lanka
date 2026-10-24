@@ -41,10 +41,32 @@ describe("enquiry validation and delivery",()=>{
   });
   it("does not report success without delivery credentials",async()=>{
     vi.stubEnv("RESEND_API_KEY","");
-    expect((await POST(new Request("http://localhost/api/contact",{method:"POST",body:JSON.stringify(enquiry)}))).status).toBe(503);
+    expect((await send(enquiry)).status).toBe(503);
   });
-  it("rejects requests originating from another website",async()=>{
-    ready();expect((await POST(new Request("http://localhost/api/contact",{method:"POST",headers:{origin:"https://unrelated.example"},body:JSON.stringify(enquiry)}))).status).toBe(403);
+  it("rejects requests originating from another website or sent without an origin",async()=>{
+    ready();const fetch=vi.fn();vi.stubGlobal("fetch",fetch);
+    expect((await send(enquiry,{origin:"https://unrelated.example"})).status).toBe(403);
+    expect((await POST(new Request("http://localhost/api/contact",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(enquiry)}))).status).toBe(403);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+  it("accepts only JSON bodies",async()=>{
+    ready();
+    expect((await send(enquiry,{"Content-Type":"text/plain"})).status).toBe(415);
+    expect((await send(enquiry,{"Content-Type":"application/x-www-form-urlencoded"})).status).toBe(415);
+  });
+  it("rejects oversized bodies whether or not they declare their length",async()=>{
+    ready();const fetch=vi.fn();vi.stubGlobal("fetch",fetch);
+    expect((await send(enquiry,{"Content-Length":"20000"})).status).toBe(413);
+    expect((await send({...enquiry,message:"x".repeat(20_000)})).status).toBe(413);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+  it("limits each client to five enquiries in ten minutes",async()=>{
+    ready();vi.stubGlobal("fetch",vi.fn().mockImplementation(async()=>Response.json({id:"accepted-message-id"})));
+    const from={"x-nf-client-connection-ip":"203.0.113.50"};
+    for(let attempt=0;attempt<5;attempt++)expect((await send(enquiry,from)).status).toBe(200);
+    const limited=await send(enquiry,from);
+    expect(limited.status).toBe(429);expect(limited.headers.get("Retry-After")).toBe("600");
+    expect((await send(enquiry,{"x-nf-client-connection-ip":"203.0.113.51"})).status).toBe(200);
   });
   it("does not send invalid input to the delivery service",async()=>{
     ready();const fetch=vi.fn();vi.stubGlobal("fetch",fetch);
@@ -62,4 +84,6 @@ describe("enquiry validation and delivery",()=>{
   });
 });
 function ready(){vi.stubEnv("CONTACT_FORM_ENABLED","true");vi.stubEnv("RESEND_API_KEY","test-key");vi.stubEnv("CONTACT_TO_EMAIL","host@example.com");vi.stubEnv("CONTACT_FROM_EMAIL","website@example.com");}
-function send(value:unknown){return POST(new Request("http://localhost/api/contact",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(value)}));}
+// Each request comes from its own address unless a test sets one, so the rate limit only applies where a test checks it.
+let client=0;
+function send(value:unknown,headers:Record<string,string>={}){return POST(new Request("http://localhost/api/contact",{method:"POST",headers:{origin:"http://localhost","Content-Type":"application/json","x-forwarded-for":`198.51.100.${++client}`,...headers},body:JSON.stringify(value)}));}

@@ -59,8 +59,8 @@ test.describe("enquiry form", () => {
 });
 
 test.describe("enquiry API", () => {
-  test("rejects incomplete enquiries", async ({ request }) => {
-    const response = await request.post("/api/contact", { data: { name: "A" } });
+  test("rejects incomplete enquiries", async ({ request, baseURL }) => {
+    const response = await request.post("/api/contact", { data: { name: "A" }, headers: { origin: baseURL! } });
     expect(response.status()).toBe(400);
   });
 
