@@ -262,6 +262,16 @@ p { max-width:65ch; }
 .price-line__amount { font:600 clamp(2.2rem,3.6vw,3rem)/1 var(--font-display),Arial,sans-serif; letter-spacing:-.04em; font-variant-numeric:tabular-nums; }
 .price-line__includes { margin:0; color:var(--muted); font-size:.88rem; }
 .price-line__note { color:var(--green); font-size:1.05rem; font-weight:600; }
+/* Several rates for one item: one row each, with the name on the left and the price on the right. */
+.price-line__rates { display:grid; margin:0; padding:0; list-style:none; }
+.price-line__rate { display:grid; gap:6px; justify-items:start; padding:12px 0; }
+.price-line__rate:first-child { padding-top:0; }
+.price-line__rate:last-child { padding-bottom:0; }
+.price-line__rate + .price-line__rate { border-top:1px solid var(--line); }
+.price-line__rate-row { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:4px 16px; width:100%; }
+.price-line__rate-name { color:var(--ink); font-weight:600; }
+.price-line__rate-price { display:flex; align-items:baseline; gap:8px; color:var(--green); }
+.price-line__rate-amount { font:600 clamp(1.5rem,2.2vw,1.85rem)/1 var(--font-display),Arial,sans-serif; letter-spacing:-.03em; font-variant-numeric:tabular-nums; }
 .split-section { display:grid; grid-template-columns:1fr 1fr; gap:clamp(40px,8vw,120px); align-items:center; }
 .split-section .photo { aspect-ratio:1.1; box-shadow:var(--shadow); }
 .split-section .photo--portrait { aspect-ratio:3/4; --arch-y:37.5%; max-width:500px; width:100%; justify-self:center; }

@@ -1,6 +1,6 @@
 import {afterEach,describe,expect,it,vi} from "vitest";
 import {contactSchema} from "./contact";
-import {priceSchema,validatePublishedPrices} from "./price-model";
+import {formatPrice,priceSchema,ratesFor,validatePublishedPrices} from "./price-model";
 import {getPublishedPrices} from "./prices";
 import {POST} from "@/app/api/contact/route";
 
@@ -27,6 +27,28 @@ describe("published price boundary",()=>{
     expect(new URL(url).searchParams.get("perspective")).toBe("published");
     expect(options).toEqual({next:{revalidate:60}});
     expect(JSON.stringify(options)).not.toContain("must-never-be-used");
+  });
+  it("treats a blank rate name as the main rate and caps its length",()=>{
+    expect(validatePublishedPrices([{...price,rateName:null},{...price,rateName:"  "},{...price,rateName:" Child (under 12) "}]).map(item=>item.rateName)).toEqual([undefined,undefined,"Child (under 12)"]);
+    expect(priceSchema.safeParse({...price,rateName:"x".repeat(41)}).success).toBe(false);
+    expect(priceSchema.safeParse({...price,chargingUnit:"per person per night"}).success).toBe(true);
+  });
+  it("lists an item's main rate first, then named rates from highest to lowest",()=>{
+    const stay={...priceSchema.parse(price),target:"stay" as const,chargingUnit:"per night" as const};
+    const rates=[{...stay,_id:"child",rateName:"Child (under 12)",amount:25},{...stay,_id:"main",amount:60},{...stay,_id:"single",rateName:"One person",amount:35},{...stay,_id:"room",roomId:"garden",amount:80},priceSchema.parse(price)];
+    expect(ratesFor(rates,"stay").map(rate=>rate._id)).toEqual(["main","single","child"]);
+    expect(ratesFor(rates,"stay","garden").map(rate=>rate._id)).toEqual(["room"]);
+    expect(ratesFor(rates,"food")).toEqual([]);
+  });
+  it("names the rate in the editor's review summary",()=>{
+    expect(formatPrice({...priceSchema.parse(price),rateName:"One person"})).toBe("One person: 2,500 LKR per session");
+    expect(formatPrice(priceSchema.parse(price))).toBe("2,500 LKR per session");
+  });
+  it("requests the rate name from the CMS",async()=>{
+    vi.stubEnv("NEXT_PUBLIC_SANITY_PROJECT_ID","project123");
+    const fetch=vi.fn().mockResolvedValue(Response.json({result:[{...price,rateName:"One person"}]}));vi.stubGlobal("fetch",fetch);
+    expect(await getPublishedPrices()).toEqual([{...price,rateName:"One person"}]);
+    expect(new URL(fetch.mock.calls[0][0]).searchParams.get("query")).toContain("rateName");
   });
   it("uses the contact-rate fallback when the CMS is unavailable",async()=>{
     vi.stubEnv("NEXT_PUBLIC_SANITY_PROJECT_ID","project123");vi.stubGlobal("fetch",vi.fn().mockRejectedValue(new Error("offline")));
