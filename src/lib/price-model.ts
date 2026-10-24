@@ -1,3 +1,4 @@
+import "./zod-config";
 import { z } from "zod";
 
 export const priceTargets = ["stay", "food", "yoga", "cycling", "ayurveda"] as const;
