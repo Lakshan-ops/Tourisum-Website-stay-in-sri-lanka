@@ -71,6 +71,11 @@ describe("enquiry validation and delivery",()=>{
     expect((await POST(new Request("http://localhost/api/contact",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(enquiry)}))).status).toBe(403);
     expect(fetch).not.toHaveBeenCalled();
   });
+  it("accepts the site's own form when the server sees a different internal address, as on Netlify",async()=>{
+    ready();vi.stubGlobal("fetch",vi.fn().mockResolvedValue(Response.json({id:"accepted-message-id"})));
+    const response=await POST(new Request("https://6adc884d85884e36f1eebdef--stay-in-sri-lanka.netlify.app/api/contact",{method:"POST",headers:{origin:"https://stayinsrilanka.live","sec-fetch-site":"same-origin","Content-Type":"application/json","x-forwarded-for":"198.51.100.200"},body:JSON.stringify(enquiry)}));
+    expect(response.status).toBe(200);
+  });
   it("accepts only JSON bodies",async()=>{
     ready();
     expect((await send(enquiry,{"Content-Type":"text/plain"})).status).toBe(415);
