@@ -2,7 +2,6 @@ import {mkdir,writeFile} from "node:fs/promises";
 const fonts=[
   ["Bricolage Grotesque:wght@600","bricolage-grotesque","bricolagegrotesque"],
   ["Manrope:wght@400..600","manrope","manrope"],
-  ["Space Mono:wght@400","space-mono","spacemono"],
   ["Caveat:wght@500","caveat","caveat"],
 ];
 await mkdir("src/app/fonts",{recursive:true});
